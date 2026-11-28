@@ -469,6 +469,21 @@ ipcMain.on('retry-connection', () => {
 });
 
 // Titlebar window controls (see shell-preload.js / titlebar.js).
+// "Continue with Google" in the client: Google refuses its sign-in page inside app windows, so the web app asks
+// for its /auth/desktop page in the system browser. The app then signs itself in through the site's
+// /api/desktop-auth handoff; the browser bounces back with frndship://auth, which only focuses this window
+// (second-instance above). Only our own sign-in page on the origin the app loaded is opened.
+ipcMain.on('open-sign-in-browser', (event, targetUrl) => {
+  try {
+    if (!isFrndshipUrl(event.sender.getURL())) return;
+    const url = new URL(targetUrl);
+    if (url.origin !== CONTENT_ORIGIN || url.pathname !== '/auth/desktop') return;
+    shell.openExternal(url.toString());
+  } catch {
+    // ignore malformed URLs
+  }
+});
+
 ipcMain.on('window-minimize', () => {
   if (mainWindow) mainWindow.minimize();
 });

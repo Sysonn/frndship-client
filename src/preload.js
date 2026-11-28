@@ -37,6 +37,8 @@ contextBridge.exposeInMainWorld('electron', {
     };
   },
   getDesktopSources: () => ipcRenderer.invoke('get-desktop-sources'),
+  // Google sign-in runs in the system browser (Google blocks it in app windows); main only opens /auth/desktop
+  openSignInBrowser: (url) => ipcRenderer.send('open-sign-in-browser', url),
   isDesktopApp: true,
   setWindowFullscreen: (enabled) => ipcRenderer.send('set-window-fullscreen', enabled),
   isWindowFullscreen: () => ipcRenderer.invoke('is-window-fullscreen'),
